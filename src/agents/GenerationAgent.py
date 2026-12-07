@@ -1,3 +1,5 @@
+import os
+
 from .Agent import *
 from .utils import *
 
@@ -30,7 +32,7 @@ class GenerationAgent(Agent):
       raw_response = self.v2t_generate(generate_prompt, img_path, system_prompt)
       output_name = output_prefix + "_" + output_suffix
       generated_code_path = output_path + output_name + ".py"
-      generated_code = extract_validate_run_code(raw_response, generated_code_path.split(".")[0])
+      generated_code = extract_validate_run_code(raw_response, os.path.splitext(generated_code_path)[0])
       combined_image_path = output_path + output_name + "_comparison.png"
       generated_image_path = output_path + output_name + ".png"
       combine_images(img_path, generated_image_path, combined_image_path)

@@ -1,6 +1,9 @@
 import os
 import json
 import base64
+import re
+import subprocess
+import sys
 import numpy as np
 from openai import OpenAI
 
@@ -11,7 +14,19 @@ import dotenv
 dotenv.load_dotenv()
 
 
+def extract_code_block(response):
+    if not response:
+        raise ValueError("The model returned an empty response")
+
+    match = re.search(r"```(?:python)?\s*(.*?)```", response, flags=re.IGNORECASE | re.DOTALL)
+    if match:
+        return match.group(1).strip()
+
+    return response.strip()
+
+
 def run_code_generate(code, output_name):
+    output_name = output_name.replace("\\", "/")
 
     if "plt.show()" in code:
         code = code.replace("plt.show()", "")
@@ -48,7 +63,7 @@ def run_code_generate(code, output_name):
         f.write(code)
     
     try:
-        os.system(f"python3 {output_name}_evaluate.py")
+        subprocess.run([sys.executable, f"{output_name}_evaluate.py"], check=False)
     except Exception as e:
         import matplotlib.pyplot as plt
         plt.savefig(f"{output_name}.pdf")
@@ -60,8 +75,8 @@ def run_code_generate(code, output_name):
     
 
 def extract_validate_run_code(response, output_name):
-    
-    code = response.split("```python")[1].split("```")[0].strip()
+    output_name = output_name.replace("\\", "/")
+    code = extract_code_block(response)
   
     if "plt.show()" in code:
         code = code.replace("plt.show()", "")
@@ -98,7 +113,7 @@ def extract_validate_run_code(response, output_name):
         f.write(evaluate_code)
         
     try: 
-        os.system(f"python3 {output_name}_evaluate.py")
+        subprocess.run([sys.executable, f"{output_name}_evaluate.py"], check=False)
     except Exception as e:
         import matplotlib.pyplot as plt
         plt.savefig(f"{output_name}.pdf")

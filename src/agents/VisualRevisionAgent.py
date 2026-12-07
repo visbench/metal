@@ -1,3 +1,5 @@
+import os
+
 from .Agent import *
 from .utils import *
 
@@ -51,10 +53,8 @@ class VisualRevisionAgent(Agent):
         lines.pop(i)
     revised_code = "\n".join(lines)
         
-    run_code_generate(revised_code, revised_code_path.split(".")[0])
+    run_code_generate(revised_code, os.path.splitext(revised_code_path)[0])
     revised_combined_image_path = output_path + output_name + "_comparison.png"
     combine_images(groundtruth_img_path, output_path + output_name + ".png", revised_combined_image_path)
         
     return prompt, raw_response, revised_code, revised_code_path, revised_img_path, revised_pdf_path, revised_combined_image_path
-  
-  

@@ -4,6 +4,7 @@ load_dotenv()
 
 import os
 import sys
+import subprocess
 sys.path.insert(0, os.environ["PROJECT_PATH"])
 
 import matplotlib.pyplot as plt
@@ -61,7 +62,7 @@ class TextEvaluator:
         with open(code_log_texts_file, 'w') as f:
             f.write(code)
         
-        os.system(f"python3 {code_log_texts_file}")
+        subprocess.run([sys.executable, code_log_texts_file], check=False)
 
         if os.path.exists(output_file) == True:
             with open(output_file, 'r') as f:

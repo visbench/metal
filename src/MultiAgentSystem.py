@@ -2,9 +2,18 @@ import os
 import json
 import argparse
 import logging
+from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import partial
 import multiprocessing
+from dotenv import load_dotenv
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
+SRC_DIR = Path(__file__).resolve().parent
+load_dotenv(SRC_DIR / ".env", override=False)
+load_dotenv(SRC_DIR / ".env.local", override=True)
 
 ## Metal agents
 from agents.GenerationAgent import GenerationAgent
@@ -128,7 +137,7 @@ def process_data(data_item, config, model, max_iterations):
             with open(error_file_path) as f:
                 error = f.read()
             logger.warning(f"Detected error: {error}. Try Again.")
-            os.system(f"rm {error_file_path}")
+            os.remove(error_file_path)
             log = []
             
             logger.info("  |-- Direct Generation (Try Again)")
@@ -400,7 +409,7 @@ def sinlge_critique_process_data(data_item, config, model, max_iterations):
             with open(error_file_path) as f:
                 error = f.read()
             logger.warning(f"Detected error: {error}. Try Again.")
-            os.system(f"rm {error_file_path}")
+            os.remove(error_file_path)
             log = []
             
             logger.info("  |-- Direct Generation (Try Again)")
@@ -650,7 +659,7 @@ def visual_only_critique_process_data(data_item, config, model, max_iterations):
             with open(error_file_path) as f:
                 error = f.read()
             logger.warning(f"Detected error: {error}. Try Again.")
-            os.system(f"rm {error_file_path}")
+            os.remove(error_file_path)
             log = []
             
             logger.info("  |-- Direct Generation (Try Again)")
@@ -915,7 +924,7 @@ def code_only_critique_process_data(data_item, config, model, max_iterations):
             with open(error_file_path) as f:
                 error = f.read()
             logger.warning(f"Detected error: {error}. Try Again.")
-            os.system(f"rm {error_file_path}")
+            os.remove(error_file_path)
             log = []
             
             logger.info("  |-- Direct Generation (Try Again)")
@@ -1170,6 +1179,9 @@ class MultiAgentSystem:
 
 if __name__ == "__main__":
     multiprocessing.set_start_method('spawn', force=True)
+
+    os.environ["PROJECT_PATH"] = str(SRC_DIR / "packages" / "ChartMimic").replace("\\", "/")
+    os.environ["EASYOCR_MODEL_PATH"] = str(SRC_DIR / "packages" / "ChartMimic" / "easyocr")
     
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset_dir", type=str, default="../dataset")
@@ -1177,9 +1189,11 @@ if __name__ == "__main__":
     parser.add_argument("--exp_name", type=str, default="exp1")
     parser.add_argument("--max_iter", type=int, default=3)
     parser.add_argument("--n_process", type=int, default=8)
-    parser.add_argument("--model", type=str, default="gpt-4o")
+    parser.add_argument("--model", type=str, default=os.getenv("OPENAI_MODEL", "gpt-4o"))
     parser.add_argument("--data_range", type=str, default="100-200")
     parser.add_argument("--agent_kwargs", type=json.loads, default="{}")
+    parser.add_argument("--system", type=str, default="Metal")
+    parser.add_argument("--cuda_device", type=str, default="0")
     args = parser.parse_args()
     
     working_dir = args.working_dir
@@ -1190,6 +1204,11 @@ if __name__ == "__main__":
     data_range = args.data_range.split("-")
     start, end = int(data_range[0]), int(data_range[1])
     kwargs = args.agent_kwargs
+    if not kwargs:
+        kwargs = {
+            "cuda_device": args.cuda_device,
+            "system": args.system,
+        }
     
     img_parent_dir = args.dataset_dir
     test_data_path = os.path.join(img_parent_dir, "test.jsonl")

@@ -74,6 +74,29 @@ OPENAI_API_KEY={YOUR_OPENAI_API_KEY}
 ```
 Replace the placeholders with your specific paths and keys.
 
+### DeepSeek-Vision API
+
+METAL also supports an OpenAI-compatible endpoint with vision input. For
+DeepSeek, create `src/.env.local` (ignored by Git):
+
+```bash
+OPENAI_BASE_URL=https://api.deepseek.com
+OPENAI_API_KEY=<YOUR_DEEPSEEK_API_KEY>
+OPENAI_MODEL=deepseek-flash
+AGENT_MAX_TOKENS=8192
+IMAGE_DETAIL=original
+AGENT_THINKING=disabled
+```
+
+Then run one sample on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\src\scripts\run_deepseek.ps1
+```
+
+The smoke test runs `bar_1` with one critique/revision round and writes its
+code, rendered PNG/PDF, comparison images, and JSON logs under `runs/`.
+
 ### 3. Download the Dataset
 Navigate to the dataset directory and run the download script:
 

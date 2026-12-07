@@ -1,2 +1,16 @@
 .DS_Store
 __pycache__
+src/.env.local
+.venv-metal-dp*/
+runs/
+dataset/customized_500/
+dataset/ori_500/
+dataset/test.jsonl
+dataset/*.tar.gz
+src/{PATH_TO_EASYOCR_MODEL}/
+src/.py
+src/.png
+src/.pdf.png
+src/.png.png
+src/_evaluate.py
+src/bar_1.pdf

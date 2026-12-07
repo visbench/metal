@@ -4,6 +4,7 @@ load_dotenv()
 
 import os
 import sys
+import subprocess
 sys.path.insert(0, os.environ["PROJECT_PATH"])
 
 import matplotlib.pyplot as plt
@@ -50,7 +51,7 @@ class ChartTypeEvaluator:
         with open(code_log_chart_types_file, "w") as f:
             f.write(code)
 
-        os.system(f"python {code_log_chart_types_file}")
+        subprocess.run([sys.executable, code_log_chart_types_file], check=False)
 
         if os.path.exists(output_file) == True:
             with open(output_file, "r") as f:

@@ -4,6 +4,7 @@ load_dotenv()
 
 import os
 import sys
+import subprocess
 sys.path.insert(0, os.environ["PROJECT_PATH"])
 
 import matplotlib.pyplot as plt
@@ -97,7 +98,7 @@ class ColorEvaluator:
         with open(code_log_texts_file, 'w') as f:
             f.write(code)
         
-        os.system(f"python3 {code_log_texts_file}")
+        subprocess.run([sys.executable, code_log_texts_file], check=False)
 
         if os.path.exists(output_file) == True:
             with open(output_file, 'r') as f:
@@ -169,9 +170,12 @@ class ColorEvaluator:
             shorter, longer = (lst1, lst2) if len(lst1) <= len(lst2) else (lst2, lst1)
             perms = permutations(longer, len(shorter))
 
-            # create processes according to the number of CPUs
-            with Pool(processes=cpu_count()) as pool:
-                similarities = pool.map(calculate_similarity_for_permutation, [(shorter, perm) for perm in perms])
+            # Keep this deterministic and serial. A process pool re-imports the
+            # full METAL entry module on Windows, which can exhaust memory.
+            similarities = [
+                calculate_similarity_for_permutation(item)
+                for item in [(shorter, perm) for perm in perms]
+            ]
 
 
             # print("length of similarities", len(similarities))
